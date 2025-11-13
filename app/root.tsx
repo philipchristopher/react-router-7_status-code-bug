@@ -1,4 +1,5 @@
 import {
+  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -45,12 +46,37 @@ export default function App() {
   return <Outlet />;
 }
 
+export const loader = async () => {
+  /**
+   * 1. Using `throw new Response` results in the status text being applied correctly.
+   */
+  // throw new Response("Not Found", {
+  //   status: 403,
+  //   statusText: "Here is my custom error message!",
+  // });
+
+  /**
+   * 2. Using `throw data` results in the custom status text being ignored.
+   */
+  throw data("Not Found", {
+    status: 403,
+    statusText: "Here is my custom error message!",
+  });
+};
+
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let message = "Oops!";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
+    /**
+     * Here we log the error to demonstrate that the statusText is missing
+     * when using `throw data` in the loader above.
+     */
+    console.log("Error: ", error);
+    console.log("❌ error.statusText: ", error.statusText);
+
     message = error.status === 404 ? "404" : "Error";
     details =
       error.status === 404
